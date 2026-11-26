@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAMPUS OS 3.1 — Clean Student Launcher</title>
+  <style>
+    :root {
+      --bg-base: #07090f;
+      --wp-image: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=80');
+      --surface: rgba(14, 19, 30, 0.9);
+      --surface-2: rgba(26, 35, 53, 0.92);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --danger: #fb7185;
+      --warn: #fbbf24;
+      --border: rgba(255, 255, 255, 0.16);
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-color: #090d16;
+      background-image:
+        linear-gradient(rgba(7, 10, 18, 0.45), rgba(7, 10, 18, 0.65)),
+        var(--wp-image),
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.35), transparent 50%),
+        radial-gradient(circle at 80% 75%, rgba(168, 85, 247, 0.3), transparent 50%);
+      background-size: cover;
+      background-position: center;
+      pointer-events: none;
+    }
+
+    .topbar {
+      background: rgba(11, 15, 25, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.05em;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .wp-picker {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .wp-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 0.2rem;
+    }
+
+    .wp-pill {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .wp-pill:hover, .wp-pill.active {
+      background: var(--accent);
+      color: #061018;
+      border-color: var(--accent);
+    }
+
+    .upload-label {
+      background: rgba(52, 211, 153, 0.2);
+      color: #6ee7b7;
+      border: 1px dashed rgba(52, 211, 153, 0.55);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .clock-pill {
+      font-family: 'Courier New', monospace;
+      font-size: 0.88rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Clean Tool Launcher Dock */
+    .launcher-wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 4rem;
+    }
+
+    .launcher-header {
+      text-align: center;
+      margin-bottom: 2.25rem;
+    }
+
+    .launcher-header h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 800;
+      margin-bottom: 0.45rem;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .launcher-header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .tool-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.55rem 1.2rem;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .tool-tile:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      background: rgba(20, 29, 46, 0.96);
+    }
+
+    .tool-num {
+      font-family: 'Courier New', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+    }
+
+    .tool-name {
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    /* Full-Size Pop-Up Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 13, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: rgba(13, 18, 30, 0.98);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 1.75rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.9rem;
+    }
+
+    .modal-top h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    .tool-panel {
+      display: none;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .tool-panel.active {
+      display: flex;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    button:hover { opacity: 0.94; }
+
+    .btn-outline {
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 0.55rem 0.95rem;
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline.active-mode {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #061018;
+      padding: 0.6rem 1.1rem;
+    }
+
+    .btn-success {
+      background: var(--accent-2);
+      color: #05140a;
+      padding: 0.6rem 1.05rem;
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.22);
+      color: var(--danger);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    .timer-display {
+      font-family: 'Courier New', monospace;
+      font-size: 3.6rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 1.25rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.6rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .gpa-result {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1rem 1.2rem;
+      border-radius: 12px;
+    }
+
+    .gpa-score {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--accent-2);
+    }
+
+    .course-row {
+      display: grid;
+      grid-template-columns: 1.6fr 0.75fr 0.9fr auto;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .course-list, .task-list, .tt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .task-list { list-style: none; }
+
+    .task-item, .tt-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 0.85rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    .task-item.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      cursor: pointer;
+    }
+
+    .task-left input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-2);
+    }
+
+    .task-form {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 0.5rem;
+    }
+
+    .prio-tag {
+      font-size: 0.74rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .prio-High { background: rgba(244, 63, 94, 0.25); color: #fda4af; }
+    .prio-Med { background: rgba(245, 158, 11, 0.25); color: #fcd34d; }
+    .prio-Low { background: rgba(34, 197, 94, 0.25); color: #86efac; }
+
+    .att-result {
+      padding: 0.95rem;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      text-align: center;
+    }
+
+    .cd-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1.1rem 0.6rem;
+      border-radius: 12px;
+    }
+
+    .cd-box strong {
+      display: block;
+      font-size: 1.9rem;
+      color: var(--warn);
+      font-family: 'Courier New', monospace;
+    }
+
+    .cd-box span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    textarea {
+      min-height: 220px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .spotify-row { display: flex; gap: 0.5rem; }
+
+    .spotify-frame {
+      width: 100%;
+      height: 200px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--surface-2);
+    }
+
+    .spotify-status {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .tt-day-tabs {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .tt-tab {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .tt-tab.active {
+      background: var(--accent);
+      color: #061018;
+      border-color: var(--accent);
+    }
+
+    .tt-form {
+      display: grid;
+      grid-template-columns: 0.85fr 1fr 1.3fr 0.9fr auto;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .tt-form { grid-template-columns: 1fr 1fr; }
+      .tt-form button { grid-column: span 2; }
+    }
+
+    .tt-day-badge {
+      font-family: 'Courier New', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      margin-right: 0.35rem;
+    }
+
+    .tt-empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 1.1rem;
+      background: var(--surface-2);
+      border-radius: 10px;
+    }
+
+    /* 9. Hydration Tracker */
+    .water-hero {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .water-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .water-stats strong {
+      font-size: 2rem;
+      color: var(--accent);
+      font-family: 'Courier New', monospace;
+    }
+
+    .water-bar-bg {
+      width: 100%;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .water-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .reminder-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.88rem;
+    }
+
+    /* 10. Offline Web Audio Focus Noise */
+    .noise-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .noise-status {
+      font-family: 'Courier New', monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-2);
+      text-align: center;
+    }
+
+    .vol-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .vol-row input[type="range"] {
+      padding: 0;
+      accent-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer" id="bgLayer"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>CAMPUS OS 3.1</span>
+    </div>
+
+    <div class="wp-picker" aria-label="Scenic Wallpaper Switcher">
+      <span class="wp-label">Scene:</span>
+      <button class="wp-pill active" onclick="setScene('mountains', this)">Mountains</button>
+      <button class="wp-pill" onclick="setScene('aurora', this)">Northern Lights</button>
+      <button class="wp-pill" onclick="setScene('milkyway', this)">Starry Night</button>
+      <button class="wp-pill" onclick="setScene('lake', this)">Sunset Lake</button>
+      <button class="wp-pill" onclick="setScene('tokyo', this)">Rainy City</button>
+      <label class="upload-label" title="Upload your own wallpaper image">
+        + Custom Photo
+        <input type="file" accept="image/*" style="display:none;" onchange="uploadWallpaper(event)" />
+      </label>
+    </div>
+
+    <span class="clock-pill" id="liveClock">--:--:--</span>
+  </header>
+
+  <main class="launcher-wrap">
+    <div class="launcher-header">
+      <h1>CAMPUS OS</h1>
+      <p>Select a tool to launch it in full focus.</p>
+    </div>
+
+    <div class="tool-grid">
+      <button class="tool-tile" onclick="openTool('pomodoro', 'Focus Pomodoro Timer')">
+        <span class="tool-num">01</span>
+        <span class="tool-name">Pomodoro Timer</span>
+      </button>
+
+      <button class="tool-tile" onclick="openTool('gpa', 'Semester GPA Calculator')">
+        <span class="tool-num">02</span>
+        <span class="tool-name">GPA Calculator</span>
+      </button>
+
+      <button class="tool-tile" onclick="openTool('tasks', 'Assignment & Task Tracker')">
+        <span class="tool-num">03</span>
+        <span class="tool-name">Task Tracker</span>
+      </button>
+
+      <button class="tool-tile" onclick="openTool('attendance', '75% Attendance Calculator')">
+        <span class="tool-num">04</span>
+        <span class="tool-name">Attendance Check</span>
+      </button>
+
+      <button class="tool-tile" onclick="openTool('countdown', 'Next Exam Countdown')">
+        <span class="tool-num">05</span>
+        <span class="tool-name">Exam Countdown</span>
+      </button>
+
+      <button class="tool-tile" onclick="openTool('notes', 'Quick Lecture Scratchpad')">
+        <span class="tool-num">06</span>
+        <span class="tool-name">Quick Notes</span>
+      </button>
+
+      <button class="tool-tile" onclick="openTool('spotify', 'Spotify Focus & White Noise')">
+        <span class="tool-num">07</span>
+        <span class="tool-name">Spotify White Noise</span>
+      </button>
+
+      <button class="tool-tile" onclick="openTool('timetable', 'Weekly Timetable (Mon–Fri)')">
+        <span class="tool-num">08</span>
+        <span class="tool-name">Class Timetable</span>
+      </button>
+
+      <button class="tool-tile" onclick="openTool('water', 'Daily Hydration Tracker')">
+        <span class="tool-num">09</span>
+        <span class="tool-name">Hydration Tracker</span>
+      </button>
+
+      <button class="tool-tile" onclick="openTool('noise', 'Offline Focus Noise Generator')">
+        <span class="tool-num">10</span>
+        <span class="tool-name">Offline Focus Noise</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Pop-Up Tool Modal -->
+  <div class="modal-backdrop" id="toolModal" onclick="handleBackdropClick(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-top">
+        <h2 id="modalTitle">Tool</h2>
+        <button class="close-btn" onclick="closeTool()">✕ Close</button>
+      </div>
+
+      <!-- 1. POMODORO -->
+      <div class="tool-panel" id="panel-pomodoro">
+        <div class="timer-display" id="timerDisplay">25:00</div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="startTimer()">Start</button>
+          <button class="btn-outline" onclick="pauseTimer()">Pause</button>
+          <button class="btn-outline" onclick="resetTimer(25)">25m Study</button>
+          <button class="btn-outline" onclick="resetTimer(5)">5m Break</button>
+        </div>
+        <p style="font-size: 0.9rem; color: var(--muted); text-align: center;">
+          Completed Sessions Today: <strong id="sessionsCount" style="color: var(--text);">0</strong>
+        </p>
+      </div>
+
+      <!-- 2. GPA CALCULATOR -->
+      <div class="tool-panel" id="panel-gpa">
+        <div class="gpa-result">
+          <div>
+            <div style="font-size: 0.8rem; color: var(--muted);">ESTIMATED GPA</div>
+            <div class="gpa-score" id="gpaDisplay">0.00</div>
+          </div>
+          <div style="text-align: right; font-size: 0.9rem; color: var(--muted);">
+            Total Credits: <strong id="totalCredits" style="color: var(--text);">0</strong>
+          </div>
+        </div>
+        <div class="course-row">
+          <input type="text" id="courseName" placeholder="Course (e.g. ICT)" />
+          <input type="number" id="courseCredits" placeholder="Cr" min="1" max="5" value="3" />
+          <select id="courseGrade">
+            <option value="4.0">A (4.0)</option>
+            <option value="3.7">A- (3.7)</option>
+            <option value="3.3">B+ (3.3)</option>
+            <option value="3.0">B (3.0)</option>
+            <option value="2.7">B- (2.7)</option>
+            <option value="2.3">C+ (2.3)</option>
+            <option value="2.0">C (2.0)</option>
+            <option value="1.0">D (1.0)</option>
+            <option value="0.0">F (0.0)</option>
+          </select>
+          <button class="btn-success" onclick="addCourse()">+</button>
+        </div>
+        <div class="course-list" id="courseList"></div>
+      </div>
+
+      <!-- 3. TASK TRACKER -->
+      <div class="tool-panel" id="panel-tasks">
+        <div class="task-form">
+          <input type="text" id="taskInput" placeholder="Add lab report, quiz, or task..." onkeypress="if(event.key==='Enter') addTask()" />
+          <select id="taskPrio" style="width: auto;">
+            <option value="High">High</option>
+            <option value="Med" selected>Med</option>
+            <option value="Low">Low</option>
+          </select>
+          <button class="btn-primary" onclick="addTask()">Add</button>
+        </div>
+        <ul class="task-list" id="taskList"></ul>
+      </div>
+
+      <!-- 4. ATTENDANCE -->
+      <div class="tool-panel" id="panel-attendance">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div>
+            <label style="font-size: 0.82rem; color: var(--muted);">Classes Held</label>
+            <input type="number" id="attHeld" value="20" min="1" oninput="calcAttendance()" />
+          </div>
+          <div>
+            <label style="font-size: 0.82rem; color: var(--muted);">Classes Attended</label>
+            <input type="number" id="attPresent" value="16" min="0" oninput="calcAttendance()" />
+          </div>
+        </div>
+        <div class="att-result" id="attOutput"></div>
+      </div>
+
+      <!-- 5. EXAM COUNTDOWN -->
+      <div class="tool-panel" id="panel-countdown">
+        <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 0.6rem;">
+          <input type="text" id="examTitle" value="Midterm Exams" oninput="saveExam()" />
+          <input type="date" id="examDate" onchange="saveExam()" />
+        </div>
+        <div class="countdown-grid">
+          <div class="cd-box"><strong id="cdDays">00</strong><span>DAYS</span></div>
+          <div class="cd-box"><strong id="cdHours">00</strong><span>HOURS</span></div>
+          <div class="cd-box"><strong id="cdMins">00</strong><span>MINS</span></div>
+        </div>
+      </div>
+
+      <!-- 6. QUICK NOTES -->
+      <div class="tool-panel" id="panel-notes">
+        <textarea id="quickNotes" placeholder="Type formulas, code snippets, or reminders here..." oninput="saveNotes()"></textarea>
+      </div>
+
+      <!-- 7. SPOTIFY WHITE NOISE -->
+      <div class="tool-panel" id="panel-spotify">
+        <div class="spotify-row">
+          <input
+            type="text"
+            id="spotifyUrlInput"
+            placeholder="Paste Spotify playlist, track, or episode URL..."
+            onkeypress="if(event.key==='Enter') loadSpotifyUrl()"
+          />
+          <button class="btn-primary" onclick="loadSpotifyUrl()">Load</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn-outline" onclick="loadSpotifyPreset('37i9dQZF1DX8Ueb9WvUyrS', 'playlist')">Lofi Beats</button>
+          <button class="btn-outline" onclick="loadSpotifyPreset('37i9dQZF1DWZeK8bGulKLK', 'playlist')">Ambient Focus</button>
+          <button class="btn-outline" onclick="loadSpotifyPreset('37i9dQZF1DX4WYpdgoIcn6', 'playlist')">Deep Focus</button>
+        </div>
+        <iframe
+          id="spotifyPlayer"
+          class="spotify-frame"
+          src="https://open.spotify.com/embed/playlist/37i9dQZF1DX8Ueb9WvUyrS"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"
+          title="Spotify Focus Player"
+        ></iframe>
+        <p class="spotify-status" id="spotifyStatus">
+          Paste any Spotify playlist or white-noise link to swap the player.
+        </p>
+      </div>
+
+      <!-- 8. TIMETABLE -->
+      <div class="tool-panel" id="panel-timetable">
+        <div class="tt-day-tabs" role="tablist" aria-label="Filter Timetable by Day">
+          <button class="tt-tab active" onclick="setTimetableFilter('ALL', this)">All</button>
+          <button class="tt-tab" onclick="setTimetableFilter('Mon', this)">Mon</button>
+          <button class="tt-tab" onclick="setTimetableFilter('Tue', this)">Tue</button>
+          <button class="tt-tab" onclick="setTimetableFilter('Wed', this)">Wed</button>
+          <button class="tt-tab" onclick="setTimetableFilter('Thu', this)">Thu</button>
+          <button class="tt-tab" onclick="setTimetableFilter('Fri', this)">Fri</button>
+        </div>
+        <div class="tt-form">
+          <select id="ttDay">
+            <option value="Mon">Mon</option>
+            <option value="Tue">Tue</option>
+            <option value="Wed">Wed</option>
+            <option value="Thu">Thu</option>
+            <option value="Fri">Fri</option>
+          </select>
+          <input type="text" id="ttTime" placeholder="09:00 AM" onkeypress="if(event.key==='Enter') addTimetableClass()" />
+          <input type="text" id="ttSubject" placeholder="Subject / Lab" onkeypress="if(event.key==='Enter') addTimetableClass()" />
+          <input type="text" id="ttRoom" placeholder="Room" onkeypress="if(event.key==='Enter') addTimetableClass()" />
+          <button class="btn-success" onclick="addTimetableClass()">+</button>
+        </div>
+        <div class="tt-list" id="ttList"></div>
+      </div>
+
+      <!-- 9. HYDRATION TRACKER -->
+      <div class="tool-panel" id="panel-water">
+        <div class="water-hero">
+          <div class="water-stats">
+            <div>
+              <div style="font-size:0.78rem;color:var(--muted);">TODAY'S INTAKE</div>
+              <strong id="waterCurrent">0 ml</strong>
+            </div>
+            <div style="text-align:right;font-size:0.88rem;color:var(--muted);">
+              Goal: <strong id="waterGoalLabel" style="color:var(--text);">2500 ml</strong>
+            </div>
+          </div>
+          <div class="water-bar-bg">
+            <div class="water-bar-fill" id="waterBarFill"></div>
+          </div>
+          <div style="font-size:0.82rem;color:var(--muted);text-align:center;" id="waterPctLabel">
+            0% of daily hydration goal
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" onclick="addWater(250)">+ 1 Glass (250 ml)</button>
+          <button class="btn-success" onclick="addWater(500)">+ Bottle (500 ml)</button>
+          <button class="btn-outline" onclick="resetWater()">Reset Day</button>
+        </div>
+
+        <div class="reminder-box">
+          <span>Study Sip Reminder:</span>
+          <div style="display:flex;gap:0.45rem;align-items:center;">
+            <select id="waterReminderMins" style="width:auto;" onchange="updateWaterReminder()">
+              <option value="0">Off</option>
+              <option value="30">Every 30 min</option>
+              <option value="45">Every 45 min</option>
+              <option value="60">Every 60 min</option>
+            </select>
+            <span id="waterReminderStatus" style="font-size:0.78rem;color:var(--accent);">Off</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. OFFLINE WEB AUDIO FOCUS NOISE -->
+      <div class="tool-panel" id="panel-noise">
+        <div class="noise-box">
+          <div class="noise-status" id="noiseStatus">OFFLINE AUDIO: STOPPED</div>
+          <div class="btn-row">
+            <button class="btn-outline" id="btn-white" onclick="startNoise('white')">White Noise</button>
+            <button class="btn-outline" id="btn-pink" onclick="startNoise('pink')">Pink Noise (Soft Rain)</button>
+            <button class="btn-outline" id="btn-brown" onclick="startNoise('brown')">Brown Noise (Deep Rumble)</button>
+          </div>
+          <div class="vol-row">
+            <span style="font-size:0.85rem;color:var(--muted);white-space:nowrap;">Volume:</span>
+            <input type="range" id="noiseVolume" min="0" max="1" step="0.02" value="0.25" oninput="setNoiseVolume(this.value)" />
+            <span id="noiseVolPct" style="font-family:'Courier New',monospace;font-size:0.85rem;width:38px;">25%</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn-danger" onclick="stopNoise()">Stop Audio</button>
+          </div>
+        </div>
+        <p style="font-size:0.82rem;color:var(--muted);line-height:1.45;">
+          Generated in real time using the browser's native Web Audio API—works completely offline with zero audio files.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ===== MODAL LAUNCHER ===== */
+    const toolModal = document.getElementById('toolModal');
+    const modalTitle = document.getElementById('modalTitle');
+
+    function openTool(toolId, title) {
+      modalTitle.textContent = title;
+      document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+      const activePanel = document.getElementById(`panel-${toolId}`);
+      if (activePanel) activePanel.classList.add('active');
+      toolModal.classList.add('open');
+    }
+
+    function closeTool() {
+      toolModal.classList.remove('open');
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target === toolModal) closeTool();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toolModal.classList.contains('open')) {
+        closeTool();
+      }
+    });
+
+    /* ===== SCENIC WALLPAPERS & CLOCK ===== */
+    const SCENES = {
+      mountains: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=80',
+      aurora: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1920&q=80',
+      milkyway: 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=1920&q=80',
+      lake: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80',
+      tokyo: 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1920&q=80'
+    };
+
+    function applyWallpaperUrl(url) {
+      document.documentElement.style.setProperty('--wp-image', `url('${url}')`);
+    }
+
+    function setScene(name, btn) {
+      const url = SCENES[name] || SCENES.mountains;
+      applyWallpaperUrl(url);
+      localStorage.setItem('campus_scene_name', name);
+      localStorage.removeItem('campus_custom_wp');
+      document.querySelectorAll('.wp-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function uploadWallpaper(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        applyWallpaperUrl(dataUrl);
+        document.querySelectorAll('.wp-pill').forEach(b => b.classList.remove('active'));
+        try {
+          localStorage.setItem('campus_custom_wp', dataUrl);
+        } catch (err) {
+          console.warn('Image too large for localStorage; applied for this session.');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    const customWp = localStorage.getItem('campus_custom_wp');
+    if (customWp) {
+      applyWallpaperUrl(customWp);
+      document.querySelectorAll('.wp-pill').forEach(b => b.classList.remove('active'));
+    } else {
+      const savedScene = localStorage.getItem('campus_scene_name') || 'mountains';
+      const activeBtn = [...document.querySelectorAll('.wp-pill')].find(
+        b => b.getAttribute('onclick')?.includes(`'${savedScene}'`)
+      );
+      setScene(savedScene, activeBtn);
+    }
+
+    function updateClock() {
+      document.getElementById('liveClock').textContent = new Date().toLocaleTimeString();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    /* ===== 1. POMODORO ===== */
+    let timeLeft = 25 * 60;
+    let timerInterval = null;
+    let sessions = Number(localStorage.getItem('campus_sessions') || 0);
+    document.getElementById('sessionsCount').textContent = sessions;
+
+    function renderTimer() {
+      const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      const s = String(timeLeft % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (timeLeft > 0) {
+          timeLeft--;
+          renderTimer();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          sessions++;
+          localStorage.setItem('campus_sessions', sessions);
+          document.getElementById('sessionsCount').textContent = sessions;
+          alert('Session complete! Take a breather.');
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function resetTimer(mins) {
+      pauseTimer();
+      timeLeft = mins * 60;
+      renderTimer();
+    }
+
+    /* ===== 2. GPA CALCULATOR ===== */
+    let courses = JSON.parse(localStorage.getItem('campus_courses') || '[{"name":"Programming Fundamentals","credits":4,"grade":3.7},{"name":"ICT Lab","credits":3,"grade":4.0}]');
+
+    function renderCourses() {
+      const list = document.getElementById('courseList');
+      list.innerHTML = '';
+      let totalPts = 0;
+      let totalCr = 0;
+
+      courses.forEach((c, idx) => {
+        totalPts += c.credits * c.grade;
+        totalCr += c.credits;
+        const row = document.createElement('div');
+        row.className = 'task-item';
+        row.innerHTML = `
+          <span><strong>${c.name}</strong> (${c.credits} cr) — ${c.grade.toFixed(1)}</span>
+          <button class="btn-danger" onclick="removeCourse(${idx})">✕</button>
+        `;
+        list.appendChild(row);
+      });
+
+      document.getElementById('totalCredits').textContent = totalCr;
+      document.getElementById('gpaDisplay').textContent = totalCr ? (totalPts / totalCr).toFixed(2) : '0.00';
+      localStorage.setItem('campus_courses', JSON.stringify(courses));
+    }
+
+    function addCourse() {
+      const name = document.getElementById('courseName').value.trim() || 'Subject';
+      const credits = Number(document.getElementById('courseCredits').value) || 3;
+      const grade = Number(document.getElementById('courseGrade').value);
+      courses.push({ name, credits, grade });
+      document.getElementById('courseName').value = '';
+      renderCourses();
+    }
+
+    function removeCourse(idx) {
+      courses.splice(idx, 1);
+      renderCourses();
+    }
+    renderCourses();
+
+    /* ===== 3. TASKS ===== */
+    let tasks = JSON.parse(localStorage.getItem('campus_tasks') || '[{"text":"Submit 1st Semester Web Project","prio":"High","done":false},{"text":"Revise Python Loops","prio":"Med","done":true}]');
+
+    function renderTasks() {
+      const list = document.getElementById('taskList');
+      list.innerHTML = '';
+
+      tasks.forEach((t, idx) => {
+        const li = document.createElement('li');
+        li.className = 'task-item' + (t.done ? ' done' : '');
+        li.innerHTML = `
+          <label class="task-left">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${idx})" />
+            <span>${t.text}</span>
+          </label>
+          <div style="display:flex;align-items:center;gap:0.4rem;">
+            <span class="prio-tag prio-${t.prio}">${t.prio}</span>
+            <button class="btn-danger" onclick="deleteTask(${idx})">✕</button>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+
+      localStorage.setItem('campus_tasks', JSON.stringify(tasks));
+    }
+
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const prio = document.getElementById('taskPrio').value;
+      tasks.unshift({ text, prio, done: false });
+      input.value = '';
+      renderTasks();
+    }
+
+    function toggleTask(idx) {
+      tasks[idx].done = !tasks[idx].done;
+      renderTasks();
+    }
+
+    function deleteTask(idx) {
+      tasks.splice(idx, 1);
+      renderTasks();
+    }
+    renderTasks();
+
+    /* ===== 4. ATTENDANCE ===== */
+    function calcAttendance() {
+      const held = Number(document.getElementById('attHeld').value);
+      const present = Number(document.getElementById('attPresent').value);
+      const out = document.getElementById('attOutput');
+
+      if (held <= 0 || present < 0 || present > held) {
+        out.textContent = 'Enter valid class numbers (Attended ≤ Held).';
+        return;
+      }
+
+      const pct = ((present / held) * 100).toFixed(1);
+      if (pct >= 75) {
+        const canSkip = Math.floor((present - 0.75 * held) / 0.75);
+        out.innerHTML = `Current: <strong style="color:var(--accent-2);">${pct}%</strong> — Safe! You can skip up to <strong>${canSkip}</strong> upcoming class(es) and stay ≥ 75%.`;
+      } else {
+        const need = Math.ceil((0.75 * held - present) / 0.25);
+        out.innerHTML = `Current: <strong style="color:var(--danger);">${pct}%</strong> — Warning! Attend the next <strong>${need}</strong> class(es) in a row to reach 75%.`;
+      }
+    }
+    calcAttendance();
+
+    /* ===== 5. EXAM COUNTDOWN ===== */
+    const examDateInput = document.getElementById('examDate');
+    const examTitleInput = document.getElementById('examTitle');
+    const defaultDate = new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0];
+
+    examDateInput.value = localStorage.getItem('campus_exam_date') || defaultDate;
+    examTitleInput.value = localStorage.getItem('campus_exam_title') || 'Midterm Exams';
+
+    function saveExam() {
+      localStorage.setItem('campus_exam_date', examDateInput.value);
+      localStorage.setItem('campus_exam_title', examTitleInput.value);
+      updateCountdown();
+    }
+
+    function updateCountdown() {
+      const target = new Date(examDateInput.value + 'T09:00:00').getTime();
+      const diff = Math.max(0, target - Date.now());
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+
+      document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
+      document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cdMins').textContent = String(mins).padStart(2, '0');
+    }
+    setInterval(updateCountdown, 30000);
+    updateCountdown();
+
+    /* ===== 6. QUICK NOTES ===== */
+    const notesBox = document.getElementById('quickNotes');
+    notesBox.value = localStorage.getItem('campus_notes') || '';
+    function saveNotes() {
+      localStorage.setItem('campus_notes', notesBox.value);
+    }
+
+    /* ===== 7. SPOTIFY ===== */
+    const spotifyPlayer = document.getElementById('spotifyPlayer');
+    const spotifyStatus = document.getElementById('spotifyStatus');
+    const spotifyInput = document.getElementById('spotifyUrlInput');
+
+    function setSpotifyEmbed(type, id, labelText) {
+      const embedUrl = `https://open.spotify.com/embed/${type}/${id}`;
+      spotifyPlayer.src = embedUrl;
+      localStorage.setItem('campus_spotify_embed', embedUrl);
+      spotifyStatus.textContent = labelText || `Loaded Spotify ${type}.`;
+    }
+
+    function loadSpotifyPreset(id, type) {
+      setSpotifyEmbed(type, id, `Switched to preset ${type}.`);
+    }
+
+    function loadSpotifyUrl() {
+      const raw = spotifyInput.value.trim();
+      const match = raw.match(/open\.spotify\.com\/(playlist|track|album|episode)\/([a-zA-Z0-9]+)/);
+      if (!match) {
+        spotifyStatus.textContent = 'Paste a valid open.spotify.com playlist, track, album, or episode link.';
+        return;
+      }
+      setSpotifyEmbed(match[1], match[2], `Loaded custom ${match[1]} into player.`);
+      spotifyInput.value = '';
+    }
+
+    const savedSpotify = localStorage.getItem('campus_spotify_embed');
+    if (savedSpotify) {
+      spotifyPlayer.src = savedSpotify;
+    }
+
+    /* ===== 8. TIMETABLE ===== */
+    const DAY_ORDER = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    let ttFilter = 'ALL';
+    let timetable = JSON.parse(
+      localStorage.getItem('campus_timetable') ||
+      '[{"day":"Mon","time":"09:00 AM","subject":"ICT Lecture","room":"B-102"},{"day":"Wed","time":"11:00 AM","subject":"Programming Lab","room":"Lab-3"},{"day":"Fri","time":"10:00 AM","subject":"Calculus","room":"A-204"}]'
+    );
+
+    function setTimetableFilter(day, btn) {
+      ttFilter = day;
+      document.querySelectorAll('.tt-tab').forEach(t => t.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderTimetable();
+    }
+
+    function addTimetableClass() {
+      const day = document.getElementById('ttDay').value;
+      const timeInput = document.getElementById('ttTime');
+      const subjInput = document.getElementById('ttSubject');
+      const roomInput = document.getElementById('ttRoom');
+
+      const subject = subjInput.value.trim();
+      if (!subject) return;
+
+      const time = timeInput.value.trim() || 'TBA';
+      const room = roomInput.value.trim() || 'Room TBA';
+
+      timetable.push({ day, time, subject, room });
+      timeInput.value = '';
+      subjInput.value = '';
+      roomInput.value = '';
+      localStorage.setItem('campus_timetable', JSON.stringify(timetable));
+      renderTimetable();
+    }
+
+    function deleteTimetableClass(targetIdx) {
+      timetable.splice(targetIdx, 1);
+      localStorage.setItem('campus_timetable', JSON.stringify(timetable));
+      renderTimetable();
+    }
+
+    function renderTimetable() {
+      const list = document.getElementById('ttList');
+      list.innerHTML = '';
+
+      const indexed = timetable
+        .map((item, originalIdx) => ({ ...item, originalIdx }))
+        .filter(item => ttFilter === 'ALL' || item.day === ttFilter)
+        .sort((a, b) => DAY_ORDER.indexOf(a.day) - DAY_ORDER.indexOf(b.day));
+
+      if (!indexed.length) {
+        list.innerHTML = `<div class="tt-empty">No classes scheduled for ${ttFilter === 'ALL' ? 'Mon–Fri' : ttFilter}.</div>`;
+        return;
+      }
+
+      indexed.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'tt-item';
+        row.innerHTML = `
+          <div>
+            <span class="tt-day-badge">${item.day}</span>
+            <strong>${item.subject}</strong>
+            <div style="font-size:0.8rem;color:var(--muted);margin-top:0.15rem;">
+              ${item.time} • ${item.room}
+            </div>
+          </div>
+          <button class="btn-danger" onclick="deleteTimetableClass(${item.originalIdx})">✕</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+    renderTimetable();
+
+    /* ===== 9. HYDRATION TRACKER ===== */
+    const WATER_GOAL = 2500;
+    const todayKey = new Date().toISOString().split('T')[0];
+    let waterData = JSON.parse(localStorage.getItem('campus_water') || 'null');
+    if (!waterData || waterData.date !== todayKey) {
+      waterData = { date: todayKey, ml: 0 };
+      localStorage.setItem('campus_water', JSON.stringify(waterData));
+    }
+
+    function renderWater() {
+      const pct = Math.min(100, Math.round((waterData.ml / WATER_GOAL) * 100));
+      document.getElementById('waterCurrent').textContent = `${waterData.ml} ml`;
+      document.getElementById('waterBarFill').style.width = `${pct}%`;
+      document.getElementById('waterPctLabel').textContent =
+        waterData.ml >= WATER_GOAL
+          ? `Goal reached! (${pct}% of ${WATER_GOAL} ml)`
+          : `${pct}% of daily hydration goal`;
+    }
+
+    function addWater(amount) {
+      waterData.ml += amount;
+      localStorage.setItem('campus_water', JSON.stringify(waterData));
+      renderWater();
+    }
+
+    function resetWater() {
+      waterData = { date: todayKey, ml: 0 };
+      localStorage.setItem('campus_water', JSON.stringify(waterData));
+      renderWater();
+    }
+    renderWater();
+
+    let waterReminderTimer = null;
+    function updateWaterReminder() {
+      if (waterReminderTimer) {
+        clearInterval(waterReminderTimer);
+        waterReminderTimer = null;
+      }
+      const mins = Number(document.getElementById('waterReminderMins').value);
+      const statusEl = document.getElementById('waterReminderStatus');
+      if (!mins) {
+        statusEl.textContent = 'Off';
+        return;
+      }
+      statusEl.textContent = `Active (${mins}m)`;
+      waterReminderTimer = setInterval(() => {
+        alert('Hydration Check: Time to drink a glass of water!');
+      }, mins * 60000);
+    }
+
+    /* ===== 10. OFFLINE WEB AUDIO FOCUS NOISE ===== */
+    let audioCtx = null;
+    let noiseNode = null;
+    let gainNode = null;
+
+    function stopNoise() {
+      if (noiseNode) {
+        try { noiseNode.stop(); } catch (e) {}
+        noiseNode.disconnect();
+        noiseNode = null;
+      }
+      document.getElementById('noiseStatus').textContent = 'OFFLINE AUDIO: STOPPED';
+      ['white', 'pink', 'brown'].forEach(t => {
+        const b = document.getElementById(`btn-${t}`);
+        if (b) b.classList.remove('active-mode');
+      });
+    }
+
+    function startNoise(type) {
+      stopNoise();
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const bufferSize = audioCtx.sampleRate * 2;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      if (type === 'white') {
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+      } else if (type === 'pink') {
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.05;
+          b6 = white * 0.115926;
+        }
+      } else {
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.02 * white) / 1.02;
+          lastOut = data[i];
+          data[i] *= 3.2;
+        }
+      }
+
+      noiseNode = audioCtx.createBufferSource();
+      noiseNode.buffer = buffer;
+      noiseNode.loop = true;
+
+      gainNode = audioCtx.createGain();
+      gainNode.gain.value = Number(document.getElementById('noiseVolume').value);
+
+      noiseNode.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      noiseNode.start();
+
+      document.getElementById('noiseStatus').textContent = `PLAYING: ${type.toUpperCase()} NOISE`;
+      const activeBtn = document.getElementById(`btn-${type}`);
+      if (activeBtn) activeBtn.classList.add('active-mode');
+    }
+
+    function setNoiseVolume(val) {
+      const v = Number(val);
+      document.getElementById('noiseVolPct').textContent = `${Math.round(v * 100)}%`;
+      if (gainNode) {
+        gainNode.gain.value = v;
+      }
+    }
+  </script>
+</body>
+</html>
